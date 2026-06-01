@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRAINER - Push Your Limits</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300;0,400;0,700;0,900;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --neon: #ccff00;
+            --dark-bg: #0a0a0a;
+            --card-bg: #161616;
+            --text-white: #ffffff;
+            --text-gray: #a1a1aa;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Rubik', sans-serif; background-color: var(--dark-bg); color: var(--text-white); overflow-x: hidden; text-align: left; }
+
+        h1, h2, h3 { text-transform: uppercase; font-weight: 900; letter-spacing: 1px; }
+        .neon-text { color: var(--neon); }
+        
+        .btn {
+            display: inline-block; padding: 16px 40px; background-color: var(--neon); color: black;
+            text-decoration: none; font-weight: 800; font-size: 1.1rem; border-radius: 0;
+            transition: 0.3s; text-transform: uppercase; transform: skew(-10deg); border: none; cursor: pointer;
+        }
+        .btn span { display: block; transform: skew(10deg); }
+        .btn:hover { box-shadow: 0 0 25px rgba(204, 255, 0, 0.6); transform: skew(-10deg) translateY(-3px); }
+
+        .social-sidebar { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 10px; }
+        .social-icon { width: 50px; height: 50px; background: #222; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; text-decoration: none; transition: 0.3s; border-left: 2px solid var(--neon); }
+        .social-icon:hover { width: 70px; background: var(--neon); color: black; }
+
+        .hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 0 5%; background: linear-gradient(to right, rgba(10,10,10,0.95), rgba(10,10,10,0.2)), url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1920&auto=format&fit=crop'); background-size: cover; background-position: center; }
+        .hero-content { max-width: 650px; z-index: 2; padding-left: 20px; }
+        .hero h1 { font-size: 4.5rem; line-height: 1; margin-bottom: 20px; font-style: italic; }
+        .hero p { font-size: 1.2rem; color: var(--text-gray); margin-bottom: 40px; border-left: 4px solid var(--neon); padding-left: 20px; }
+
+        .stats-section { background: var(--card-bg); padding: 80px 5%; border-top: 1px solid #333; border-bottom: 1px solid #333; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; }
+        .stat-card { background: #222; padding: 30px; border-radius: 5px; text-align: left; border: 1px solid #333; }
+        .stat-number { font-size: 2.5rem; font-weight: 900; color: white; }
+        .progress-container { width: 100%; height: 8px; background: #444; margin-top: 15px; border-radius: 4px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--neon); width: 0%; transition: width 2s ease-out; box-shadow: 0 0 10px var(--neon); }
+
+        .services-section { padding: 100px 5%; text-align: center; overflow: hidden; }
+        .service-cards { display: flex; justify-content: center; flex-wrap: wrap; gap: 30px; max-width: 1200px; margin: 0 auto; }
+        .service-box { background: #1a1a1a; padding: 50px 30px; flex: 1; min-width: 300px; max-width: 350px; position: relative; transform: skew(-10deg); border: 1px solid #333; transition: 0.4s; }
+        .service-content { transform: skew(10deg); }
+        .service-box:hover { background: #222; border-color: var(--neon); transform: skew(-10deg) translateY(-15px); box-shadow: -10px 10px 0px rgba(204, 255, 0, 0.1); }
+        .icon-box { font-size: 3rem; color: var(--neon); margin-bottom: 20px; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .quiz-container { background: #111; width: 90%; max-width: 500px; padding: 40px; border: 2px solid var(--neon); position: relative; text-align: center; box-shadow: 0 0 50px rgba(204, 255, 0, 0.2); clip-path: polygon(0 0, 100% 0, 100% 90%, 90% 100%, 0 100%); }
+        .close-quiz { position: absolute; top: 15px; right: 15px; color: #666; font-size: 24px; cursor: pointer; }
+        .step { display: none; } .step.active { display: block; }
+        .quiz-btn { background: transparent; border: 2px solid var(--neon); color: white; padding: 10px 30px; margin-top: 20px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .quiz-input { width: 100%; padding: 12px; margin: 10px 0; background: #222; border: 1px solid #444; color: white; font-family: 'Rubik'; }
+
+        .form-section { display: flex; flex-wrap: wrap; background: var(--card-bg); margin-top: 50px; }
+        .form-image { flex: 1; min-width: 300px; background: url('https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=1000&auto=format&fit=crop') center/cover; min-height: 500px; }
+        .form-container { flex: 1; min-width: 300px; padding: 80px 5%; display: flex; flex-direction: column; justify-content: center; }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .service-cards { flex-direction: column; align-items: center; }
+            .service-box { transform: skew(0deg); max-width: 100%; width: 100%; }
+            .service-content { transform: skew(0deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="social-sidebar">
+        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-whatsapp"></i></a>
+    </div>
+
+    <div id="quizModal" class="modal-overlay">
+        <div class="quiz-container">
+            <span class="close-quiz" onclick="closeQuiz()">&times;</span>
+            <div id="step1" class="step active">
+                <i class="fas fa-bolt" style="font-size: 3rem; color: var(--neon); margin-bottom: 20px;"></i>
+                <h2>WANT 20% OFF?</h2>
+                <p style="color: #aaa; margin-bottom: 30px;">We don't accept everyone. Take our quick assessment to see if you qualify for our premium coaching program.</p>
+                <button class="quiz-btn" onclick="nextStep(2)">I'm Ready</button>
+            </div>
+            <div id="step2" class="step">
+                <h3>Tell us about you</h3>
+                <input type="text" class="quiz-input" placeholder="Full Name">
+                <input type="number" class="quiz-input" placeholder="Age">
+                <select class="quiz-input">
+                    <option value="" disabled selected>Primary Goal?</option>
+                    <option value="mass">Muscle Gain</option>
+                    <option value="weight">Weight Loss</option>
+                    <option value="toning">Toning</option>
+                </select>
+                <button class="quiz-btn" onclick="nextStep(3)">Check Eligibility</button>
+            </div>
+            <div id="step3" class="step">
+                <i class="fas fa-check-circle" style="font-size: 4rem; color: var(--neon); margin-bottom: 20px;"></i>
+                <h2>YOU'RE IN!</h2>
+                <p style="color: #aaa;">You're a perfect fit. Use code:</p>
+                <div style="background: #222; padding: 15px; margin: 20px 0; border: 1px dashed var(--neon); font-size: 1.5rem; font-weight: bold; color: var(--neon);">POWER20</div>
+                <button class="quiz-btn" onclick="closeQuiz()">Claim Offer</button>
+            </div>
+        </div>
+    </div>
+
+    <header style="padding: 20px 5%; display: flex; justify-content: space-between; align-items: center;">
+        <div class="logo">TRAINER<span>.</span></div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>The body you want <br><span class="neon-text">is one decision away.</span></h1>
+            <p>Personalized training programs, precision nutrition, and 24/7 accountability. No excuses, only results.</p>
+            <button class="btn" onclick="openQuiz()"><span>Get Started</span></button>
+        </div>
+    </section>
+
+    <section class="stats-section" id="stats">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number" data-target="420">0</span> <span style="font-size: 1.5rem;">kg</span>
+                <span style="color: #aaa; display:block;">Total Weight Lost</span>
+                <div class="progress-container"><div class="progress-bar" style="width: 85%;"></div></div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" data-target="98">0</span> <span style="font-size: 1.5rem;">%</span>
+                <span style="color: #aaa; display:block;">Success Rate</span>
+                <div class="progress-container"><div class="progress-bar" style="width: 98%;"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="services-section">
+        <h2 class="section-title">THE <span class="neon-text">METHOD</span></h2>
+        <div class="service-cards">
+            <div class="service-box">
+                <div class="service-content">
+                    <div class="icon-box"><i class="fas fa-dumbbell"></i></div>
+                    <h3>POWER</h3>
+                    <p style="color: #888;">Science-based strength training. We don't waste time, we build machines.</p>
+                </div>
+            </div>
+            <div class="service-box">
+                <div class="service-content">
+                    <div class="icon-box"><i class="fas fa-utensils"></i></div>
+                    <h3>FUEL</h3>
+                    <p style="color: #888;">Nutrition is fuel. A diet plan that fits your life, not a starvation program.</p>
+                </div>
+            </div>
+            <div class="service-box">
+                <div class="service-content">
+                    <div class="icon-box"><i class="fas fa-brain"></i></div>
+                    <h3>MINDSET</h3>
+                    <p style="color: #888;">The mind quits before the body. We ensure that never happens.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="form-section">
+        <div class="form-container">
+            <h2 style="font-size: 2.5rem; margin-bottom: 10px;">READY <span class="neon-text">TO START?</span></h2>
+            <p style="margin-bottom: 30px; color: #888;">Submit your details for a strategy call.</p>
+            <form action="https://formspree.io/f/xqeezyge" method="POST">
+                <input type="text" name="name" class="quiz-input" placeholder="Full Name" required>
+                <input type="tel" name="phone" class="quiz-input" placeholder="Phone" required>
+                <button type="submit" class="btn" style="width: 100%; margin-top: 20px;"><span>Apply Now</span></button>
+            </form>
+        </div>
+        <div class="form-image"></div>
+    </section>
+
+    <script>
+        // Animations
+        const statsSection = document.getElementById('stats');
+        const numbers = document.querySelectorAll('.stat-number');
+        const bars = document.querySelectorAll('.progress-bar');
+        let started = false;
+
+        window.onscroll = function() {
+            if (window.scrollY >= statsSection.offsetTop - 500 && !started) {
+                numbers.forEach((num) => startCount(num));
+                bars.forEach((bar) => { bar.style.width = bar.dataset.width || bar.style.width; });
+                started = true;
+            }
+        };
+
+        function startCount(el) {
+            let goal = el.dataset.target;
+            let count = setInterval(() => { el.textContent++; if (el.textContent == goal) clearInterval(count); }, 2000 / goal);
+        }
+
+        function openQuiz() { document.getElementById('quizModal').style.display = 'flex'; }
+        function closeQuiz() { document.getElementById('quizModal').style.display = 'none'; }
+        function nextStep(s) { 
+            document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+            document.getElementById('step'+s).classList.add('active');
+        }
+    </script>
+</body>
+</html>
